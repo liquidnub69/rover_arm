@@ -1,0 +1,318 @@
+<?xml version="1.0"?>
+<robot name="rover_arm"
+       xmlns:xacro="http://www.ros.org/wiki/xacro">
+<!--
+       <link name="world"/>
+
+<joint name="world_to_base" type="fixed">
+  <parent link="world"/>
+  <child link="base_link"/>
+  <origin xyz="0 0 0.05" rpy="0 0 0"/>
+</joint>
+-->
+<xacro:macro name="box_inertial" params="mass x y z">
+
+  <inertial>
+    <mass value="${mass}"/>
+
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+
+    <inertia
+      ixx="${mass*(y*y+z*z)/12}"
+      ixy="0"
+      ixz="0"
+      iyy="${mass*(x*x+z*z)/12}"
+      iyz="0"
+      izz="${mass*(x*x+y*y)/12}"/>
+  </inertial>
+
+</xacro:macro>
+
+<xacro:macro name="box_link"
+             params="name mass sx sy sz ox oy oz">
+
+  <link name="${name}">
+
+    <xacro:box_inertial
+      mass="${mass}"
+      x="${sx}"
+      y="${sy}"
+      z="${sz}"/>
+
+    <visual>
+      <origin xyz="${ox} ${oy} ${oz}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${sx} ${sy} ${sz}"/>
+      </geometry>
+    </visual>
+
+    <collision>
+      <origin xyz="${ox} ${oy} ${oz}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${sx} ${sy} ${sz}"/>
+      </geometry>
+    </collision>
+
+  </link>
+
+</xacro:macro>
+
+  <!-- ================= BASE ================= -->
+
+  <link name="base_link">
+
+  <xacro:box_inertial
+      mass="5.0"
+      x="0.2"
+      y="0.2"
+      z="0.1"/>
+
+  <visual>
+    <geometry>
+      <box size="0.2 0.2 0.1"/>
+    </geometry>
+  </visual>
+
+  <collision>
+    <geometry>
+      <box size="0.2 0.2 0.1"/>
+    </geometry>
+  </collision>
+
+</link>
+  <!-- ================= ARM LINKS ================= -->
+
+  <link name="link1">
+
+  <xacro:box_inertial
+      mass="1.0"
+      x="0.05"
+      y="0.05"
+      z="0.3"/>
+
+  <visual>
+    <origin xyz="0 0 0.15"/>
+    <geometry>
+      <box size="0.05 0.05 0.3"/>
+    </geometry>
+  </visual>
+
+  <collision>
+    <origin xyz="0 0 0.15"/>
+    <geometry>
+      <box size="0.05 0.05 0.3"/>
+    </geometry>
+  </collision>
+
+</link>
+
+  <xacro:box_link
+  name="link2"
+  mass="0.8"
+  sx="0.30"
+  sy="0.05"
+  sz="0.05"
+  ox="0.15"
+  oy="0"
+  oz="0"/>
+
+<xacro:box_link
+  name="link3"
+  mass="0.6"
+  sx="0.25"
+  sy="0.05"
+  sz="0.05"
+  ox="0.125"
+  oy="0"
+  oz="0"/>
+
+<xacro:box_link
+  name="link4"
+  mass="0.4"
+  sx="0.15"
+  sy="0.04"
+  sz="0.04"
+  ox="0.075"
+  oy="0"
+  oz="0"/>
+
+<xacro:box_link
+  name="link5"
+  mass="0.3"
+  sx="0.10"
+  sy="0.03"
+  sz="0.03"
+  ox="0.05"
+  oy="0"
+  oz="0"/>
+
+<xacro:box_link
+  name="link6"
+  mass="0.2"
+  sx="0.08"
+  sy="0.025"
+  sz="0.025"
+  ox="0.04"
+  oy="0"
+  oz="0"/>
+
+<xacro:box_link
+  name="left_finger"
+  mass="0.05"
+  sx="0.06"
+  sy="0.01"
+  sz="0.01"
+  ox="0.03"
+  oy="0"
+  oz="0"/>
+
+<xacro:box_link
+  name="right_finger"
+  mass="0.05"
+  sx="0.06"
+  sy="0.01"
+  sz="0.01"
+  ox="0.03"
+  oy="0"
+  oz="0"/>
+
+  <!-- ================= JOINTS ================= -->
+
+  <!-- Base Yaw -->
+  <joint name="joint1" type="continuous">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.05"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Shoulder -->
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0.3"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57"
+           effort="10" velocity="1"/>
+  </joint>
+
+  <!-- Elbow -->
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0.3 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57"
+           effort="10" velocity="1"/>
+  </joint>
+
+  <!-- Wrist Pitch -->
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="0.25 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57"
+           effort="10" velocity="1"/>
+  </joint>
+
+  <!-- Wrist Yaw -->
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0.15 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.57" upper="1.57"
+           effort="10" velocity="1"/>
+  </joint>
+
+  <!-- Wrist Roll -->
+  <joint name="joint6" type="continuous">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0.10 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Left Finger -->
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="link6"/>
+    <child link="left_finger"/>
+
+    <origin xyz="0.08 0.015 0"/>
+
+    <axis xyz="0 1 0"/>
+
+    <limit lower="0.0"
+           upper="0.02"
+           effort="5"
+           velocity="0.5"/>
+  </joint>
+
+  <!-- Right Finger -->
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="link6"/>
+    <child link="right_finger"/>
+
+    <origin xyz="0.08 -0.015 0"/>
+
+    <axis xyz="0 -1 0"/>
+
+    <limit lower="0.0"
+           upper="0.02"
+           effort="5"
+           velocity="0.5"/>
+  </joint>
+
+  <gazebo>
+  <gravity>false</gravity>
+</gazebo>
+<ros2_control name="GazeboSimSystem" type="system">
+  <hardware>
+    <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+  </hardware>
+
+  <joint name="joint1">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+  </joint>
+
+  <joint name="joint2">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+  </joint>
+
+  <joint name="joint3">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+  </joint>
+
+  <joint name="joint4">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+  </joint>
+
+  <joint name="joint5">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+  </joint>
+
+  <joint name="joint6">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+  </joint>
+</ros2_control>
+
+<gazebo>
+  <plugin
+    filename="libgz_ros2_control-system.so"
+    name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+
+    <parameters>
+      $(find rover_arm_description)/config/controllers.yaml
+    </parameters>
+
+  </plugin>
+</gazebo>
+</robot>
+
